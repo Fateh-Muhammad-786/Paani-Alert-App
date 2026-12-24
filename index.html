@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#087e8b">
+  <title>Paani Alert | Water Problem Reporting</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin="">
+
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="script.js"></script>
+</head>
+
+<body>
+  <header class="site-header">
+    <nav class="navbar container">
+      <a class="logo" href="#home"><span>💧</span> Paani Alert</a>
+      <a class="nav-button" href="#report">Report a Problem</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="container hero-content">
+        <span class="eyebrow">WATER ISSUES · COMMUNITY ACTION</span>
+        <h1>Report Water Problems.<br><span>Help Your Community.</span></h1>
+        <p>Report water shortages, leakage and other water-related issues in your area.</p>
+        <a class="btn btn-primary" href="#report">Submit a Report</a>
+      </div>
+    </section>
+
+    <section class="section container" id="report">
+      <div class="section-heading">
+        <span class="eyebrow">COMMUNITY REPORTING</span>
+        <h2>Report a Water Problem</h2>
+        <p>Provide the details below so the issue can be reviewed.</p>
+      </div>
+
+      <form id="reportForm" class="panel form-grid">
+        <div class="field">
+          <label for="problemType">Problem Type</label>
+          <select id="problemType" required>
+            <option value="">Select a problem</option>
+            <option value="Water Shortage">Water Shortage</option>
+            <option value="Water Leakage">Water Leakage</option>
+            <option value="Dirty Water">Dirty Water</option>
+            <option value="Broken Pipeline">Broken Pipeline</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="location">Area / Location</label>
+          <input id="location" type="text" placeholder="Enter your area or street" required maxlength="150">
+        </div>
+
+        <div class="field full-width">
+          <label for="description">Problem Description</label>
+          <textarea id="description" rows="4" placeholder="Explain the water problem..." required maxlength="1000"></textarea>
+        </div>
+
+        <div class="field full-width">
+          <label for="photo">Upload Photo (optional, max 1 MB)</label>
+          <input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
+          <img id="photoPreview" class="photo-preview" alt="Selected photo preview" hidden>
+        </div>
+
+        <div class="field full-width location-actions">
+          <button class="btn btn-secondary" id="locationBtn" type="button">
+            Use My Current Location
+          </button>
+          <p class="hint" id="locationMessage">Location is optional. You can enter your area manually.</p>
+          <input id="latitude" type="hidden">
+          <input id="longitude" type="hidden">
+        </div>
+
+        <div class="field full-width">
+          <button class="btn btn-primary" id="reportSubmit" type="submit">Submit Report</button>
+          <p class="form-message" id="reportMessage" role="status"></p>
+        </div>
+      </form>
+    </section>
+
+    <section class="section section-soft">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">COMMUNITY UPDATES</span>
+          <h2>Recent Water Reports</h2>
+          <p>Reports submitted by community members.</p>
+        </div>
+        <div id="reportsContainer" class="reports-grid">
+          <p class="empty-state">Loading reports...</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container">
+      <div class="section-heading">
+        <span class="eyebrow">REPORT LOCATIONS</span>
+        <h2>Water Problem Map</h2>
+        <p>Reports with GPS coordinates appear on this map.</p>
+      </div>
+      <div id="map" class="map"></div>
+    </section>
+
+    <section class="section section-soft" id="tanker">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">WATER ASSISTANCE</span>
+          <h2>Request a Water Tanker</h2>
+          <p>Submit a request for a water tanker in your area.</p>
+        </div>
+
+        <form id="tankerForm" class="panel narrow-form">
+          <div class="field">
+            <label for="tankerName">Your Name</label>
+            <input id="tankerName" type="text" required maxlength="80" placeholder="Enter your name">
+          </div>
+          <div class="field">
+            <label for="tankerLocation">Your Area / Address</label>
+            <input id="tankerLocation" type="text" required maxlength="150" placeholder="Enter your area">
+          </div>
+          <button class="btn btn-primary" id="tankerSubmit" type="submit">Request Tanker</button>
+          <p id="queueResult" class="form-message" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="section container" id="admin">
+      <div class="section-heading">
+        <span class="eyebrow">MANAGEMENT</span>
+        <h2>Admin Dashboard</h2>
+        <p>Authorized administrators can update report statuses.</p>
+      </div>
+
+      <form id="adminLoginForm" class="panel narrow-form">
+        <h3>Admin Login</h3>
+        <div class="field">
+          <label for="adminEmail">Admin Email</label>
+          <input id="adminEmail" type="email" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="adminPassword">Password</label>
+          <input id="adminPassword" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-primary" type="submit" id="adminLoginButton">Login</button>
+        <p id="adminMessage" class="form-message" role="status"></p>
+      </form>
+
+      <div id="adminPanel" class="panel admin-panel" hidden>
+        <div class="admin-heading">
+          <h3>Manage Reports</h3>
+          <button id="adminLogout" class="btn btn-secondary" type="button">Logout</button>
+        </div>
+        <p class="hint">Change a report status using its dropdown.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <a class="logo footer-logo" href="#home">💧 Paani Alert</a>
+      <p>Working together for better water access.</p>
+      <p class="copyright">© <span id="year"></span> Paani Alert. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>
